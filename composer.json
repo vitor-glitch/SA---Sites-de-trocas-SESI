@@ -1,0 +1,1 @@
+{"name":"senai/trocai","description":"Plataforma TrocAI em PHP puro","type":"project","require":{"php":"^8.1","ext-pdo":"*","ext-mbstring":"*","ext-fileinfo":"*"}}

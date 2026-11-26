@@ -1,0 +1,1 @@
+<h1>Achados e Perdidos</h1><p>Objetos disponíveis na direção. A devolução é feita presencialmente.</p><div class="grid"><?php foreach($items as $item):?><article class="card"><h3><?=e($item['title'])?></h3><p><?=e($item['description'])?></p><?php if($item['found_location']):?><small>Local: <?=e($item['found_location'])?></small><?php endif;?></article><?php endforeach;?></div>

@@ -1,0 +1,51 @@
+<?php
+declare(strict_types=1);
+$envFile = dirname(__DIR__, 2) . '/.env';
+if (is_file($envFile)) {
+    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        if (str_starts_with(trim($line), '#') || !str_contains($line, '=')) continue;
+        [$key, $value] = array_map('trim', explode('=', $line, 2));
+        if ($key !== '' && getenv($key) === false) putenv($key . '=' . trim($value, "\""));
+    }
+}
+date_default_timezone_set('America/Sao_Paulo');
+
+$config = require dirname(__DIR__, 2) . '/config/app.php';
+$dbConfig = require dirname(__DIR__, 2) . '/config/database.php';
+
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_samesite', 'Lax');
+ini_set('session.use_strict_mode', '1');
+if ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) {
+    ini_set('session.cookie_secure', '1');
+}
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_name($config['session_name']);
+    session_start();
+}
+
+spl_autoload_register(function (string $class) {
+    $base = dirname(__DIR__, 2);
+    $paths = [$base . '/app/Models/' . $class . '.php', $base . '/app/Controllers/' . $class . '.php', $base . '/app/Services/' . $class . '.php', $base . '/app/Middleware/' . $class . '.php'];
+    foreach ($paths as $path) {
+        if (is_file($path)) { require_once $path; return; }
+    }
+});
+
+try {
+    $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=%s', $dbConfig['host'], $dbConfig['port'], $dbConfig['database'], $dbConfig['charset']);
+    $pdo = new PDO($dsn, $dbConfig['username'], $dbConfig['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]);
+} catch (Throwable $e) {
+    http_response_code(500);
+    error_log('Database connection failed: ' . $e->getMessage());
+    exit('O serviço está temporariamente indisponível.');
+}
+
+function csrf_token(): string { if (empty($_SESSION['_csrf'])) $_SESSION['_csrf'] = bin2hex(random_bytes(32)); return $_SESSION['_csrf']; }
+function csrf_validate(): void { if (!hash_equals($_SESSION['_csrf'] ?? '', $_POST['_csrf'] ?? '')) { http_response_code(419); exit('Requisição inválida.'); } }
+function e(?string $value): string { return htmlspecialchars($value ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function redirect(string $path): never { header('Location: ' . $path); exit; }
+function auth_user(): ?array { return $_SESSION['user'] ?? null; }
+function require_auth(): array { $u = auth_user(); if (!$u) redirect('?route=login'); return $u; }
+function require_role(array $roles): array { $u = require_auth(); if (!in_array($u['role'], $roles, true)) { http_response_code(403); exit('Acesso negado.'); } return $u; }
+function view(string $template, array $data = []): void { extract($data); require dirname(__DIR__, 2) . '/app/Views/layout/header.php'; require dirname(__DIR__, 2) . '/app/Views/' . $template . '.php'; require dirname(__DIR__, 2) . '/app/Views/layout/footer.php'; }

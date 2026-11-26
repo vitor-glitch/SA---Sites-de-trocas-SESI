@@ -1,0 +1,2 @@
+<?php
+class UploadController{public function __construct(PDO $pdo){ }public function serve(){require_auth();$file=$_GET['file']??'';$file=str_replace(['../','..\\'],'',$file);$base=dirname(__DIR__,2).'/storage/uploads';$path=$base.'/'.$file;if(!is_file($path)){http_response_code(404);exit;} $mime=(new finfo(FILEINFO_MIME_TYPE))->file($path);if(!str_starts_with($mime,'image/')){http_response_code(404);exit;}header('Content-Type: '.$mime);header('X-Content-Type-Options: nosniff');header('Cache-Control: private, max-age=3600');readfile($path);exit;}}

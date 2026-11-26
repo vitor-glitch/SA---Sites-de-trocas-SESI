@@ -1,0 +1,2 @@
+<?php
+class RankingController{private PDO $pdo;public function __construct(PDO $pdo){$this->pdo=$pdo;}public function index(){require_auth();$period=date('Y-m');$s=$this->pdo->prepare('SELECT u.public_name,SUM(r.points) points FROM ranking_points r JOIN users u ON u.id=r.user_id WHERE r.period=? GROUP BY u.id,u.public_name ORDER BY points DESC LIMIT 50');$s->execute([$period]);view('ranking/index',['title'=>'Ranking','ranking'=>$s->fetchAll(),'period'=>$period]);}}

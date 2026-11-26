@@ -1,0 +1,2 @@
+<?php
+$root=dirname(__DIR__);$files=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));$errors=[];foreach($files as $file){if($file->isFile()&&$file->getExtension()==='php'){$output=[];$code=0;exec('"C:\\xampp\\php\\php.exe" -l '.escapeshellarg($file->getPathname()).' 2>&1',$output,$code);if($code!==0)$errors[]=implode("\n",$output);}}if($errors){fwrite(STDERR,implode("\n",$errors)."\n");exit(1);}echo "Todos os arquivos PHP estão válidos.\n";

@@ -1,0 +1,1 @@
+<h1>Meus favoritos</h1><div class="grid"><?php foreach($swaps as $swap):?><article class="card"><h3><a href="?route=swap&id=<?=$swap['id']?>"><?=e($swap['title'])?></a></h3><p><?=e(mb_substr($swap['description'],0,140))?></p></article><?php endforeach;?></div>

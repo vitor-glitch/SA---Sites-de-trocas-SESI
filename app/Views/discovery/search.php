@@ -1,0 +1,1 @@
+<h1>Resultados para “<?=e($q)?>”</h1><div class="grid"><?php foreach($swaps as $swap):?><article class="card"><h3><a href="?route=swap&id=<?=$swap['id']?>"><?=e($swap['title'])?></a></h3><p><?=e(mb_substr($swap['description'],0,140))?></p><small><?=e($swap['public_name'])?></small></article><?php endforeach;?></div>

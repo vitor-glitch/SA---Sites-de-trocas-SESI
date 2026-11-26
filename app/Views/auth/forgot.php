@@ -1,0 +1,1 @@
+<section class="card auth-card"><h1>Recuperar senha</h1><form method="post"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><label class="field">E-mail<input type="email" name="email" required></label><button class="btn" type="submit">Enviar instruções</button></form></section>

@@ -1,0 +1,1 @@
+<h1>Ranking mensal — <?=e($period)?></h1><section class="card"><ol><?php foreach($ranking as $row):?><li><strong><?=e($row['public_name'])?></strong> — <?=$row['points']?> pontos</li><?php endforeach;?></ol></section>
