@@ -16,6 +16,8 @@ document.querySelectorAll('input[type=file][data-resize]').forEach(input=>{
   input.addEventListener('change',async()=>{
     const max=parseInt(input.dataset.maxFiles||'3',10);
     if(input.files.length>max){alert('Escolha no máximo '+max+' fotos.');input.value='';return;}
+    const bad=[...input.files].filter(f=>!/^image\/(jpeg|png|webp)$/.test(f.type));
+    if(bad.length){alert('Formato não aceito: '+bad.map(f=>f.name).join(', ')+'\nUse fotos JPG, PNG ou WebP. Fotos HEIC do iPhone: em Ajustes > Câmera > Formatos, escolha "Mais Compatível", ou tire um print da foto.');input.value='';if(status)status.textContent='Escolha fotos JPG, PNG ou WebP.';return;}
     if(!window.DataTransfer)return;
     if(button)button.disabled=true;if(status)status.textContent='Preparando fotos...';
     try{const files=await Promise.all([...input.files].map(shrink));const dt=new DataTransfer();files.forEach(f=>dt.items.add(f));input.files=dt.files;
