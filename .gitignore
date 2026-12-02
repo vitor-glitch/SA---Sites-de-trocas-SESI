@@ -1,0 +1,7 @@
+.env
+storage/uploads/*
+!storage/uploads/swaps/
+storage/uploads/swaps/*
+!storage/uploads/swaps/.gitkeep
+storage/backups/*
+!storage/backups/.gitkeep
