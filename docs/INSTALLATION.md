@@ -76,6 +76,7 @@ Se o banco foi criado antes desta versão, rode as migrações uma vez:
 ```bash
 sudo mysql trocai < database/migrations/001_recuperacao_sem_email.sql
 sudo mysql trocai < database/migrations/002_corrige_acentos.sql
+sudo mysql trocai < database/migrations/003_confirmacao_troca.sql
 ```
 
 ## Senhas sem e-mail
@@ -90,3 +91,13 @@ O sistema não depende de e-mail:
 - **Logado:** Configurações → “Trocar senha” ou “Gerar novo código”.
 - **Proteção:** após 5 tentativas erradas (login ou código) em 15 minutos, o e-mail fica bloqueado nesse IP por 15 minutos.
 - Contas antigas, sem código, recebem um no próximo login.
+
+## Trocas, avaliações e ranking
+
+1. Na página do anúncio, o dono escolhe com quem trocou (entre quem conversou com ele) ou quem conversou pede a confirmação.
+2. A outra pessoa confirma. Só então a troca é concluída e os dois ganham pontos.
+3. Cada um avalia o outro uma vez (1 a 5 estrelas + comentário); aparece no perfil.
+
+Pontos (tabela `ranking_settings`): troca concluída 100, primeira troca +50, avaliação recebida de 4–5 estrelas +25.
+O ranking mostra só o mês atual, então zera sozinho no dia 1º. O pódio do mês anterior é gravado em
+`ranking_winners` na primeira visita à página de ranking do mês (ou pelo `scripts/monthly_ranking_reset.php`).

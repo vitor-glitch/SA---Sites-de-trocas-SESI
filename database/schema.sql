@@ -85,12 +85,14 @@ CREATE TABLE swaps (
  status ENUM('active','paused','completed','archived','removed') NOT NULL DEFAULT 'active',
  archived_at DATETIME NULL,
  completion_requested_by BIGINT UNSIGNED NULL,
+ completion_partner_id BIGINT UNSIGNED NULL,
  completed_at DATETIME NULL,
  last_updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
  FOREIGN KEY(category_id) REFERENCES swap_categories(id),
+ CONSTRAINT fk_swaps_completion_partner FOREIGN KEY (completion_partner_id) REFERENCES users(id) ON DELETE SET NULL,
  INDEX idx_swaps_status_updated(status,last_updated_at),
  FULLTEXT INDEX ft_swaps_search(title,description,desired_items)
 ) ENGINE=InnoDB;

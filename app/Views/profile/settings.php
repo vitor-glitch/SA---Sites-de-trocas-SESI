@@ -1,5 +1,4 @@
 <h1>Configurações</h1>
-<?php if(!empty($_SESSION['flash'])):?><div class="alert"><?=e($_SESSION['flash'])?></div><?php unset($_SESSION['flash']); endif;?>
 <div class="grid">
 <section class="card"><h2>Perfil</h2><form method="post" action="?route=profile/update"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><label class="field">Descrição<textarea name="description"><?=e($profile['description'])?></textarea></label><label class="field">Curso<input name="course" value="<?=e($profile['course'])?>"></label><label class="field">Turma<input name="class_name" value="<?=e($profile['class_name'])?>"></label><fieldset><legend>Interesses</legend><?php foreach($interests as $interest):?><label style="display:inline-block;margin:6px"><input type="checkbox" name="interests[]" value="<?=$interest['id']?>" <?=in_array((int)$interest['id'],$selectedIds,true)?'checked':''?>> <?=e($interest['name'])?></label><?php endforeach;?></fieldset><button class="btn">Salvar perfil</button></form></section>
 <section class="card"><h2>Trocar senha</h2>
