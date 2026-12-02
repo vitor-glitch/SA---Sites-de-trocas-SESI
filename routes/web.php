@@ -2,8 +2,10 @@
 return [
  'GET /login' => ['AuthController','login'], 'POST /login' => ['AuthController','authenticate'],
  'GET /register' => ['AuthController','register'], 'POST /register' => ['AuthController','store'],
- 'GET /logout' => ['AuthController','logout'], 'GET /forgot' => ['AuthController','forgot'], 'POST /forgot' => ['AuthController','sendReset'],
- 'GET /reset' => ['AuthController','reset'], 'POST /reset' => ['AuthController','updatePassword'],
+ 'GET /logout' => ['AuthController','logout'], 'GET /forgot' => ['AuthController','forgot'], 'POST /forgot' => ['AuthController','resetWithCode'],
+ 'GET /recovery-code' => ['AuthController','recoveryCode'],
+ 'POST /settings/password' => ['SecurityController','changePassword'], 'POST /settings/recovery' => ['SecurityController','regenerateCode'],
+ 'POST /admin/user-status' => ['AdminController','setStatus'], 'POST /admin/reset-code' => ['AdminController','resetCode'],
  'GET /home' => ['HomeController','index'], 'GET /' => ['HomeController','index'],
  'GET /discover' => ['DiscoveryController','index'], 'GET /search' => ['DiscoveryController','search'],
  'GET /swaps' => ['SwapController','index'], 'GET /swap' => ['SwapController','show'],

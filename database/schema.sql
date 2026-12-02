@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS trocai CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE trocai;
 
@@ -5,6 +6,7 @@ CREATE TABLE users (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  email VARCHAR(190) NOT NULL UNIQUE,
  password_hash VARCHAR(255) NOT NULL,
+ recovery_code_hash VARCHAR(255) NULL,
  full_name VARCHAR(160) NOT NULL,
  public_name VARCHAR(120) NOT NULL,
  description TEXT NULL,

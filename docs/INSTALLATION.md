@@ -69,7 +69,24 @@ Erros aparecem em `/var/log/apache2/error.log`.
 
 `php websocket/server.php` — inicie como serviço supervisionado se for usar.
 
-## SMTP
+## Atualizando um banco que já existe
 
-Ainda não há envio de e-mail. Por isso `APP_AUTO_ACTIVATE=1` ativa as contas no cadastro.
-Os tokens de recuperação de senha são gravados no log de erros do PHP.
+Se o banco foi criado antes desta versão, rode as migrações uma vez:
+
+```bash
+sudo mysql trocai < database/migrations/001_recuperacao_sem_email.sql
+sudo mysql trocai < database/migrations/002_corrige_acentos.sql
+```
+
+## Senhas sem e-mail
+
+O sistema não depende de e-mail:
+
+- **Cadastro:** a conta já nasce ativa (`APP_AUTO_ACTIVATE=1`; use `0` para o admin aprovar cada conta).
+  O aluno recebe um **código de recuperação** (ex.: `ABCD-EFGH-JK23`) que aparece uma única vez.
+- **Esqueci minha senha:** e-mail + código de recuperação + nova senha. Depois de usado, um novo código é mostrado.
+- **Perdeu o código:** no Painel Admin → Usuários → “Código de senha”, o admin gera um código temporário
+  (24h, uso único) e entrega pessoalmente ao aluno.
+- **Logado:** Configurações → “Trocar senha” ou “Gerar novo código”.
+- **Proteção:** após 5 tentativas erradas (login ou código) em 15 minutos, o e-mail fica bloqueado nesse IP por 15 minutos.
+- Contas antigas, sem código, recebem um no próximo login.
