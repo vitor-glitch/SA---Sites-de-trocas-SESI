@@ -13,7 +13,7 @@ class AdminController
             'students' => $count("SELECT COUNT(*) FROM users WHERE role='student'"),
             'active' => $count("SELECT COUNT(*) FROM users WHERE status='active'"),
             'pending' => $count("SELECT COUNT(*) FROM users WHERE status='pending'"),
-            'swaps' => $count('SELECT COUNT(*) FROM swaps'),
+            'swaps' => $count("SELECT COUNT(*) FROM swaps WHERE status='active'"),
             'completed' => $count("SELECT COUNT(*) FROM swaps WHERE status='completed'"),
             'lost' => $count("SELECT COUNT(*) FROM lost_found WHERE status='available'"),
             'messages' => $count('SELECT COUNT(*) FROM messages'),
@@ -31,13 +31,14 @@ class AdminController
         $s = $this->pdo->prepare($sql);
         $s->execute($params);
 
+        $swaps = $this->pdo->query("SELECT s.id,s.title,s.created_at,u.full_name FROM swaps s JOIN users u ON u.id=s.user_id WHERE s.status='active' ORDER BY s.created_at DESC LIMIT 30")->fetchAll();
         $tickets = $this->pdo->query('SELECT * FROM support_tickets ORDER BY created_at DESC LIMIT 20')->fetchAll();
         $resetCode = $_SESSION['admin_reset_code'] ?? null;
         unset($_SESSION['admin_reset_code']);
 
         view('admin/index', [
             'title' => 'Painel administrativo', 'stats' => $stats, 'tickets' => $tickets,
-            'users' => $s->fetchAll(), 'q' => $q, 'resetCode' => $resetCode,
+            'users' => $s->fetchAll(), 'q' => $q, 'swaps' => $swaps, 'resetCode' => $resetCode,
         ]);
     }
 

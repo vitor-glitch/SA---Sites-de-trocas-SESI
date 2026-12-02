@@ -7,7 +7,7 @@
     <div class="code-box"><?=e($resetCode['code'])?></div>
   </div>
 <?php endif;?>
-<div class="grid stats"><?php foreach(['students'=>'Alunos','active'=>'Ativos','pending'=>'Aguardando ativação','swaps'=>'Anúncios','completed'=>'Trocas concluídas','lost'=>'Achados ativos','messages'=>'Mensagens','reports'=>'Denúncias'] as $key=>$label):?><article class="card stat"><strong><?=$stats[$key]?></strong><span><?=e($label)?></span></article><?php endforeach;?></div>
+<div class="grid stats"><?php foreach(['students'=>'Alunos','active'=>'Ativos','pending'=>'Aguardando ativação','swaps'=>'Anúncios ativos','completed'=>'Trocas concluídas','lost'=>'Achados ativos','messages'=>'Mensagens','reports'=>'Denúncias'] as $key=>$label):?><article class="card stat"><strong><?=$stats[$key]?></strong><span><?=e($label)?></span></article><?php endforeach;?></div>
 
 <h2>Usuários</h2>
 <form class="search" method="get"><input type="hidden" name="route" value="admin"><input name="q" value="<?=e($q)?>" placeholder="Buscar por nome ou e-mail"><button class="btn" type="submit">Buscar</button></form>
@@ -36,5 +36,12 @@
   </tbody>
 </table>
 </div>
+
+<h2>Anúncios ativos</h2>
+<div class="card table-wrap"><table class="table"><thead><tr><th>Título</th><th>Anunciante</th><th>Publicado</th><th></th></tr></thead><tbody>
+<?php foreach($swaps as $sw):?><tr><td><a href="?route=swap&id=<?=$sw['id']?>"><?=e($sw['title'])?></a></td><td><?=e($sw['full_name'])?></td><td><?=e(date('d/m/Y H:i',strtotime($sw['created_at'])))?></td>
+<td class="actions"><form method="post" action="?route=swaps/remove" onsubmit="const r=prompt('Motivo da remoção:');if(!r)return false;this.reason.value=r;return true;"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="swap_id" value="<?=$sw['id']?>"><input type="hidden" name="reason"><button class="btn danger small">Remover</button></form></td></tr><?php endforeach;?>
+<?php if(!$swaps):?><tr><td colspan="4" class="muted">Nenhum anúncio ativo.</td></tr><?php endif;?>
+</tbody></table></div>
 
 <h2>Chamados recentes</h2><div class="grid"><?php foreach($tickets as $ticket):?><article class="card"><h3><?=e($ticket['title'])?></h3><span class="chip"><?=e($ticket['status'])?></span></article><?php endforeach;?></div>
