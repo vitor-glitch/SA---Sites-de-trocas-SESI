@@ -1,6 +1,55 @@
 <?php
-class SwapController{private PDO $pdo;public function __construct(PDO $pdo){$this->pdo=$pdo;}public function index(){require_auth();$mine=($_GET['mine']??'')==='1';$sql='SELECT s.*,u.public_name,c.name category_name FROM swaps s JOIN users u ON u.id=s.user_id JOIN swap_categories c ON c.id=s.category_id';$params=[];$sql.= $mine?' WHERE s.user_id=? AND s.status<>"removed"':' WHERE s.status="active"';if($mine)$params[]=(int)auth_user()['id'];$sql.=' ORDER BY s.created_at DESC';$s=$this->pdo->prepare($sql);$s->execute($params);view('swaps/index',['title'=>'Trocas','swaps'=>$s->fetchAll(),'mine'=>$mine]);}public function show(){require_auth();$id=(int)($_GET['id']??0);$s=$this->pdo->prepare('SELECT s.*,u.public_name,u.id owner_id,c.name category_name FROM swaps s JOIN users u ON u.id=s.user_id JOIN swap_categories c ON c.id=s.category_id WHERE s.id=?');$s->execute([$id]);$swap=$s->fetch();if(!$swap||($swap['status']==='removed'&&auth_user()['role']!=='admin')){http_response_code(404);view('errors/404');return;} $p=$this->pdo->prepare('SELECT * FROM swap_photos WHERE swap_id=? ORDER BY sort_order');$p->execute([$id]);view('swaps/show',['title'=>$swap['title'],'swap'=>$swap,'photos'=>$p->fetchAll()]);}public function create(){require_auth();$cats=$this->pdo->query('SELECT * FROM swap_categories WHERE active=1')->fetchAll();view('swaps/create',['title'=>'Criar anúncio','categories'=>$cats]);}public function store(){require_auth();csrf_validate();$title=trim($_POST['title']??'');$description=trim($_POST['description']??'');$category=(int)($_POST['category_id']??0);$condition=$_POST['condition_state']??'';$desired=trim($_POST['desired_items']??'');if(mb_strlen($title)<3||mb_strlen($description)<10||!in_array($condition,['Novo','Seminovo','Usado'],true)){view('swaps/create',['title'=>'Criar anúncio','categories'=>$this->pdo->query('SELECT * FROM swap_categories')->fetchAll(),'error'=>'Preencha todos os campos obrigatórios corretamente.']);return;}$photoError=self::photoError();if($photoError!==null){view('swaps/create',['title'=>'Criar anúncio','categories'=>$this->pdo->query('SELECT * FROM swap_categories WHERE active=1')->fetchAll(),'error'=>$photoError]);return;}try{$this->pdo->beginTransaction();$s=$this->pdo->prepare('INSERT INTO swaps(user_id,category_id,title,description,condition_state,desired_items,status,last_updated_at) VALUES(?,?,?,?,?,?,"active",NOW())');$s->execute([auth_user()['id'],$category,$title,$description,$condition,$desired]);$swapId=(int)$this->pdo->lastInsertId();$dir=dirname(__DIR__,2).'/storage/uploads/swaps';if(!is_dir($dir))mkdir($dir,0750,true);foreach($_FILES['photos']['name'] as $i=>$name){$tmp=$_FILES['photos']['tmp_name'][$i];$mime=(new finfo(FILEINFO_MIME_TYPE))->file($tmp);if(!in_array($mime,['image/jpeg','image/png','image/webp'],true)||$_FILES['photos']['size'][$i]>5*1024*1024)throw new Exception('Imagem inválida.');$ext=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'][$mime];$safe=bin2hex(random_bytes(16)).'.'.$ext;$dest=$dir.'/'.$safe;if(!move_uploaded_file($tmp,$dest))throw new Exception('Falha ao salvar imagem.');$rel='swaps/'.$safe;$p=$this->pdo->prepare('INSERT INTO swap_photos(swap_id,storage_path,original_name,mime_type,sort_order) VALUES(?,?,?,?,?)');$p->execute([$swapId,$rel,$name,$mime,$i+1]);}$this->pdo->commit();redirect('?route=swap&id='.$swapId);}catch(Throwable $e){$this->pdo->rollBack();error_log('Swap create failed: '.$e->getMessage());view('swaps/create',['title'=>'Criar anúncio','categories'=>$this->pdo->query('SELECT * FROM swap_categories')->fetchAll(),'error'=>'Não foi possível publicar o anúncio.']);}}
-    /** Confere as fotos enviadas antes de gravar qualquer coisa. Retorna a mensagem de erro ou null. */
+class SwapController{private PDO $pdo;public function __construct(PDO $pdo){$this->pdo=$pdo;}public function index(){require_auth();$mine=($_GET['mine']??'')==='1';$sql='SELECT s.*,u.public_name,c.name category_name FROM swaps s JOIN users u ON u.id=s.user_id JOIN swap_categories c ON c.id=s.category_id';$params=[];$sql.= $mine?' WHERE s.user_id=? AND s.status<>"removed"':' WHERE s.status="active"';if($mine)$params[]=(int)auth_user()['id'];$sql.=' ORDER BY s.created_at DESC';$s=$this->pdo->prepare($sql);$s->execute($params);view('swaps/index',['title'=>'Trocas','swaps'=>$s->fetchAll(),'mine'=>$mine]);}public function show(){require_auth();$id=(int)($_GET['id']??0);$s=$this->pdo->prepare('SELECT s.*,u.public_name,u.id owner_id,c.name category_name FROM swaps s JOIN users u ON u.id=s.user_id JOIN swap_categories c ON c.id=s.category_id WHERE s.id=?');$s->execute([$id]);$swap=$s->fetch();if(!$swap||($swap['status']==='removed'&&auth_user()['role']!=='admin')){http_response_code(404);view('errors/404');return;} $p=$this->pdo->prepare('SELECT * FROM swap_photos WHERE swap_id=? ORDER BY sort_order');$p->execute([$id]);view('swaps/show',['title'=>$swap['title'],'swap'=>$swap,'photos'=>$p->fetchAll()]);}public function create(){require_auth();$cats=$this->pdo->query('SELECT * FROM swap_categories WHERE active=1')->fetchAll();view('swaps/create',['title'=>'Criar anúncio','categories'=>$cats]);}public function store()
+    {
+        require_auth();
+        csrf_validate();
+        $old = [
+            'title' => trim($_POST['title'] ?? ''),
+            'description' => trim($_POST['description'] ?? ''),
+            'category_id' => (int)($_POST['category_id'] ?? 0),
+            'condition_state' => $_POST['condition_state'] ?? '',
+            'desired_items' => trim($_POST['desired_items'] ?? ''),
+        ];
+        $categories = $this->pdo->query('SELECT * FROM swap_categories WHERE active=1')->fetchAll();
+        $fail = function (string $error, string $logReason) use ($old, $categories) {
+            error_log(sprintf('Publicar anúncio falhou: usuario=%d motivo=%s', auth_user()['id'], $logReason));
+            view('swaps/create', ['title' => 'Criar anúncio', 'categories' => $categories, 'error' => $error, 'old' => $old]);
+        };
+
+        if (mb_strlen($old['title']) < 3) { $fail('O título precisa ter pelo menos 3 caracteres.', 'titulo curto'); return; }
+        if (mb_strlen($old['title']) > 160) { $fail('O título pode ter no máximo 160 caracteres.', 'titulo longo'); return; }
+        if (mb_strlen($old['description']) < 10) { $fail('A descrição precisa ter pelo menos 10 caracteres.', 'descricao curta'); return; }
+        if (!in_array($old['condition_state'], ['Novo', 'Seminovo', 'Usado'], true)) { $fail('Escolha o estado de conservação.', 'estado invalido'); return; }
+        if (!in_array($old['category_id'], array_map(fn($c) => (int)$c['id'], $categories), true)) { $fail('Escolha uma categoria.', 'categoria invalida'); return; }
+        if (($photoError = self::photoError()) !== null) { $fail($photoError, 'foto: ' . $photoError); return; }
+
+        try {
+            $this->pdo->beginTransaction();
+            $s = $this->pdo->prepare('INSERT INTO swaps(user_id,category_id,title,description,condition_state,desired_items,status,last_updated_at) VALUES(?,?,?,?,?,?,"active",NOW())');
+            $s->execute([auth_user()['id'], $old['category_id'], $old['title'], $old['description'], $old['condition_state'], $old['desired_items']]);
+            $swapId = (int)$this->pdo->lastInsertId();
+            $dir = dirname(__DIR__, 2) . '/storage/uploads/swaps';
+            if (!is_dir($dir) && !@mkdir($dir, 0750, true)) throw new RuntimeException('não foi possível criar a pasta de uploads ' . $dir);
+            if (!is_writable($dir)) throw new RuntimeException('sem permissão de escrita em ' . $dir);
+            $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            $order = 0;
+            foreach ($_FILES['photos']['name'] as $i => $name) {
+                if ($_FILES['photos']['error'][$i] === UPLOAD_ERR_NO_FILE) continue;
+                $tmp = $_FILES['photos']['tmp_name'][$i];
+                $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
+                $safe = bin2hex(random_bytes(16)) . '.' . $ext[$mime];
+                if (!move_uploaded_file($tmp, $dir . '/' . $safe)) throw new RuntimeException('falha ao mover ' . $name . ' para ' . $dir);
+                $p = $this->pdo->prepare('INSERT INTO swap_photos(swap_id,storage_path,original_name,mime_type,sort_order) VALUES(?,?,?,?,?)');
+                $p->execute([$swapId, 'swaps/' . $safe, $name, $mime, ++$order]);
+            }
+            $this->pdo->commit();
+            redirect('?route=swap&id=' . $swapId);
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            $fail('Não foi possível publicar o anúncio por um erro no servidor. Avise a administração.', 'erro servidor: ' . $e->getMessage());
+        }
+    }
+
     private static function photoError(): ?string
     {
         $files = $_FILES['photos'] ?? null;
@@ -14,6 +63,15 @@ class SwapController{private PDO $pdo;public function __construct(PDO $pdo){$thi
                 return "A foto \"{$name}\" é grande demais (máximo {$maxMb} MB).";
             }
             if ($err !== UPLOAD_ERR_OK) return "Não foi possível receber a foto \"{$name}\". Tente de novo.";
+            if ($err === UPLOAD_ERR_OK) {
+                $mime = (new finfo(FILEINFO_MIME_TYPE))->file($files['tmp_name'][$i]);
+                if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                    $hint = in_array($mime, ['image/heic', 'image/heif'], true) || preg_match('/\.hei[cf]$/i', $name)
+                        ? ' Fotos HEIC do iPhone não são aceitas: no iPhone, vá em Ajustes > Câmera > Formatos > "Mais Compatível", ou tire um print da foto.'
+                        : '';
+                    return "A foto \"{$name}\" não está em um formato aceito (use JPG, PNG ou WebP).{$hint}";
+                }
+            }
         }
         return null;
     }
