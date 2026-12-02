@@ -84,3 +84,23 @@ function auth_user(): ?array { return $_SESSION['user'] ?? null; }
 function require_auth(): array { $u = auth_user(); if (!$u) redirect('?route=login'); return $u; }
 function require_role(array $roles): array { $u = require_auth(); if (!in_array($u['role'], $roles, true)) { http_response_code(403); exit('Acesso negado.'); } return $u; }
 function view(string $template, array $data = []): void { extract($data); require dirname(__DIR__, 2) . '/app/Views/layout/header.php'; require dirname(__DIR__, 2) . '/app/Views/' . $template . '.php'; require dirname(__DIR__, 2) . '/app/Views/layout/footer.php'; }
+
+// Confere a conta a cada requisição: suspensão/exclusão pelo admin derruba a sessão na hora,
+// e mudanças de perfil (role) passam a valer sem precisar sair e entrar de novo.
+if (!empty($_SESSION['user']['id'])) {
+    $check = $pdo->prepare('SELECT status, role, public_name, full_name FROM users WHERE id=?');
+    $check->execute([(int)$_SESSION['user']['id']]);
+    $current = $check->fetch();
+    if (!$current || $current['status'] !== 'active') {
+        unset($_SESSION['user']);
+        session_regenerate_id(true);
+        $_SESSION['flash_error'] = $current && $current['status'] === 'suspended'
+            ? 'Sua conta foi suspensa pela administração. Procure a secretaria.'
+            : 'Sua sessão foi encerrada. Entre novamente.';
+        if (PHP_SAPI !== 'cli') redirect('?route=login');
+    } else {
+        $_SESSION['user']['role'] = $current['role'];
+        $_SESSION['user']['public_name'] = $current['public_name'];
+        $_SESSION['user']['full_name'] = $current['full_name'];
+    }
+}
