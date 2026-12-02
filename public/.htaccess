@@ -1,0 +1,9 @@
+# Limites de upload para fotos de celular (até 3 fotos de 5 MB por anúncio).
+<IfModule mod_php.c>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 20M
+</IfModule>
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 20M
+</IfModule>

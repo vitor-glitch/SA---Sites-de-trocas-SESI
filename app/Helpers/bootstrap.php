@@ -19,6 +19,16 @@ ini_set('session.use_strict_mode', '1');
 if ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) {
     ini_set('session.cookie_secure', '1');
 }
+// Sessões guardadas no próprio projeto, válidas por 8 horas.
+// (O Ubuntu apaga as sessões da pasta padrão depois de 24 minutos, o que causava "Requisição inválida".)
+$sessionDir = dirname(__DIR__, 2) . '/storage/sessions';
+if (!is_dir($sessionDir)) @mkdir($sessionDir, 0700, true);
+if (is_dir($sessionDir) && is_writable($sessionDir)) {
+    session_save_path($sessionDir);
+    ini_set('session.gc_probability', '1');
+    ini_set('session.gc_divisor', '100');
+}
+ini_set('session.gc_maxlifetime', (string)(8 * 3600));
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_name($config['session_name']);
     session_start();
@@ -42,7 +52,30 @@ try {
 }
 
 function csrf_token(): string { if (empty($_SESSION['_csrf'])) $_SESSION['_csrf'] = bin2hex(random_bytes(32)); return $_SESSION['_csrf']; }
-function csrf_validate(): void { if (!hash_equals($_SESSION['_csrf'] ?? '', $_POST['_csrf'] ?? '')) { http_response_code(419); exit('Requisição inválida.'); } }
+function ini_bytes(string $v): int { $v = trim($v); $n = (int)$v; return match (strtolower(substr($v, -1))) { 'g' => $n * 1024 ** 3, 'm' => $n * 1024 ** 2, 'k' => $n * 1024, default => $n }; }
+function csrf_validate(): void
+{
+    if (hash_equals($_SESSION['_csrf'] ?? '', $_POST['_csrf'] ?? '')) return;
+    // O PHP descarta o formulário inteiro quando o envio passa de post_max_size.
+    $limit = ini_bytes((string)ini_get('post_max_size'));
+    if ($limit > 0 && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > $limit) {
+        $_SESSION['flash_error'] = 'Os arquivos enviados são grandes demais (limite total: ' . round($limit / 1024 / 1024) . ' MB). Envie fotos menores.';
+    } else {
+        $_SESSION['flash_error'] = 'Sua sessão expirou ou a página ficou aberta por muito tempo. Tente de novo.';
+    }
+    redirect(back_url());
+}
+/** Volta para a página anterior do próprio site, ou para a página GET da rota atual. */
+function back_url(): string
+{
+    $ref = $_SERVER['HTTP_REFERER'] ?? '';
+    if ($ref !== '' && parse_url($ref, PHP_URL_HOST) === parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST)) {
+        $q = parse_url($ref, PHP_URL_QUERY);
+        return '?' . ($q ?: 'route=home');
+    }
+    $route = '/' . trim($_GET['route'] ?? 'home', '/');
+    return isset($GLOBALS['routes']['GET ' . $route]) ? '?route=' . ltrim($route, '/') : '?route=home';
+}
 function e(?string $value): string { return htmlspecialchars($value ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function redirect(string $path): never { header('Location: ' . $path); exit; }
 function auth_user(): ?array { return $_SESSION['user'] ?? null; }

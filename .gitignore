@@ -5,3 +5,4 @@ storage/uploads/swaps/*
 !storage/uploads/swaps/.gitkeep
 storage/backups/*
 !storage/backups/.gitkeep
+storage/sessions/
