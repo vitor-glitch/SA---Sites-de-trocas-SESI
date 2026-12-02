@@ -10,7 +10,7 @@ return [
  'GET /discover' => ['DiscoveryController','index'], 'GET /search' => ['DiscoveryController','search'],
  'GET /swaps' => ['SwapController','index'], 'GET /swap' => ['SwapController','show'],
  'GET /swaps/create' => ['SwapController','create'], 'POST /swaps/create' => ['SwapController','store'],
- 'POST /swaps/favorite' => ['FavoriteController','toggle'], 'GET /favorites' => ['FavoriteController','index'],
+ 'POST /swaps/remove' => ['SwapController','remove'], 'POST /swaps/favorite' => ['FavoriteController','toggle'], 'GET /favorites' => ['FavoriteController','index'],
  'GET /profile' => ['ProfileController','show'], 'GET /profile/edit' => ['ProfileController','edit'], 'POST /profile/update' => ['ProfileController','update'],
  'GET /chat' => ['ChatController','index'], 'POST /chat/send' => ['ChatController','send'], 'POST /chat/start' => ['ChatController','start'],
  'GET /ranking' => ['RankingController','index'],
