@@ -1,1 +1,40 @@
-<h1>Painel administrativo</h1><div class="grid stats"><?php foreach(['students'=>'Alunos','active'=>'Ativos','swaps'=>'Anúncios','completed'=>'Trocas concluídas','lost'=>'Achados ativos','messages'=>'Mensagens','reports'=>'Denúncias'] as $key=>$label):?><article class="card stat"><strong><?=$stats[$key]?></strong><span><?=e($label)?></span></article><?php endforeach;?></div><h2>Chamados recentes</h2><div class="grid"><?php foreach($tickets as $ticket):?><article class="card"><h3><?=e($ticket['title'])?></h3><span class="chip"><?=$ticket['status']?></span></article><?php endforeach;?></div>
+<h1>Painel administrativo</h1>
+<?php if(!empty($_SESSION['flash'])):?><div class="alert"><?=e($_SESSION['flash'])?></div><?php unset($_SESSION['flash']); endif;?>
+<?php if($resetCode):?>
+  <div class="card" style="margin-bottom:18px">
+    <h2>Código temporário gerado</h2>
+    <p>Entregue pessoalmente para <strong><?=e($resetCode['email'])?></strong>. Vale por 24 horas e uma única vez, na tela “Esqueci minha senha”.</p>
+    <div class="code-box"><?=e($resetCode['code'])?></div>
+  </div>
+<?php endif;?>
+<div class="grid stats"><?php foreach(['students'=>'Alunos','active'=>'Ativos','pending'=>'Aguardando ativação','swaps'=>'Anúncios','completed'=>'Trocas concluídas','lost'=>'Achados ativos','messages'=>'Mensagens','reports'=>'Denúncias'] as $key=>$label):?><article class="card stat"><strong><?=$stats[$key]?></strong><span><?=e($label)?></span></article><?php endforeach;?></div>
+
+<h2>Usuários</h2>
+<form class="search" method="get"><input type="hidden" name="route" value="admin"><input name="q" value="<?=e($q)?>" placeholder="Buscar por nome ou e-mail"><button class="btn" type="submit">Buscar</button></form>
+<div class="card table-wrap" style="margin-top:12px">
+<table class="table">
+  <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead>
+  <tbody>
+  <?php $statusLabel=['pending'=>'Aguardando','active'=>'Ativo','inactive'=>'Inativo','suspended'=>'Suspenso','deleted'=>'Excluído']; ?>
+  <?php foreach($users as $user):?>
+    <tr>
+      <td><?=e($user['full_name'])?></td>
+      <td><?=e($user['email'])?></td>
+      <td><?=e($user['role'])?></td>
+      <td><span class="chip"><?=e($statusLabel[$user['status']] ?? $user['status'])?></span></td>
+      <td class="actions">
+        <?php if((int)$user['id'] !== (int)auth_user()['id']):?>
+          <form method="post" action="?route=admin/user-status"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="user_id" value="<?=$user['id']?>">
+            <?php if($user['status']==='active'):?><input type="hidden" name="status" value="suspended"><button class="btn secondary small">Suspender</button>
+            <?php else:?><input type="hidden" name="status" value="active"><button class="btn small">Ativar</button><?php endif;?>
+          </form>
+        <?php endif;?>
+        <form method="post" action="?route=admin/reset-code" onsubmit="return confirm('Gerar código temporário de senha para <?=e($user['email'])?>?')"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="user_id" value="<?=$user['id']?>"><button class="btn secondary small">Código de senha</button></form>
+      </td>
+    </tr>
+  <?php endforeach;?>
+  </tbody>
+</table>
+</div>
+
+<h2>Chamados recentes</h2><div class="grid"><?php foreach($tickets as $ticket):?><article class="card"><h3><?=e($ticket['title'])?></h3><span class="chip"><?=e($ticket['status'])?></span></article><?php endforeach;?></div>

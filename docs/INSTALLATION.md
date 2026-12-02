@@ -1,19 +1,92 @@
-# Instalação do TrocAI
+# Instalação do TrocAI (Ubuntu Server / máquina virtual)
 
-## Ubuntu Server
+## 1. Pacotes
 
-1. Instale Apache, PHP 8.1+, MySQL/MariaDB e extensões `pdo_mysql`, `mbstring`, `fileinfo`.
-2. Crie o banco: `mysql -u root -p < database/schema.sql`.
-3. Configure um virtual host apontando `public/` para Apache.
-4. Habilite `rewrite`, `headers` e `proxy_wstunnel` se usar WSS.
-5. Copie `.env.example` para as variáveis do ambiente do servidor. Não exponha o arquivo `.env`.
-6. Execute `php scripts/archive_expired_swaps.php` manualmente para testar.
-7. Inicie `php websocket/server.php` como serviço supervisado.
+```bash
+sudo apt update
+sudo apt install -y apache2 mariadb-server php libapache2-mod-php php-mysql php-mbstring
+```
 
-## Permissões
+## 2. Banco de dados
 
-Conceda escrita somente aos diretórios `storage/uploads` e `storage/backups` para o usuário do Apache. A raiz pública não deve acessar credenciais ou backups.
+No Ubuntu o usuário `root` do MySQL/MariaDB **não aceita login com senha pela aplicação**
+(usa `auth_socket`). Por isso crie um usuário próprio:
 
-## SMTP
+```bash
+sudo mysql < database/schema.sql
+sudo mysql -e "CREATE USER 'trocai'@'localhost' IDENTIFIED BY 'troque-esta-senha'; GRANT ALL ON trocai.* TO 'trocai'@'localhost';"
+```
 
-Configure o SMTP por variáveis de ambiente. Um adaptador SMTP real deve ser instalado somente antes da publicação; neste estágio os tokens de recuperação ficam registráveis no log por segurança operacional, não por e-mail.
+## 3. Arquivo .env
+
+```bash
+cp .env.example .env
+nano .env   # coloque a mesma senha do passo 2
+```
+
+O `.env` fica na raiz do projeto (fora de `public/`).
+
+## 4. Apache
+
+O DocumentRoot precisa ser a pasta `public/`. Exemplo com o projeto em `/var/www/trocai`:
+
+```apache
+<VirtualHost *:80>
+    DocumentRoot /var/www/trocai/public
+    <Directory /var/www/trocai/public>
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+Salve em `/etc/apache2/sites-available/trocai.conf` e rode:
+
+```bash
+sudo a2dissite 000-default && sudo a2ensite trocai && sudo systemctl reload apache2
+```
+
+## 5. Permissões de upload
+
+```bash
+sudo chown -R www-data:www-data /var/www/trocai/storage
+```
+
+## 6. Administrador
+
+```bash
+php scripts/create_admin.php admin@estudante.sesisenai.org.br "Administrador TrocAI" SUA_SENHA admin
+```
+
+Use `director` no último argumento para criar uma conta da direção.
+
+## 7. Teste
+
+Acesse `http://IP-DA-VM/` (no VirtualBox, use rede Host-only/Bridge ou redirecionamento de porta).
+Erros aparecem em `/var/log/apache2/error.log`.
+
+## WebSocket (opcional)
+
+`php websocket/server.php` — inicie como serviço supervisionado se for usar.
+
+## Atualizando um banco que já existe
+
+Se o banco foi criado antes desta versão, rode as migrações uma vez:
+
+```bash
+sudo mysql trocai < database/migrations/001_recuperacao_sem_email.sql
+sudo mysql trocai < database/migrations/002_corrige_acentos.sql
+```
+
+## Senhas sem e-mail
+
+O sistema não depende de e-mail:
+
+- **Cadastro:** a conta já nasce ativa (`APP_AUTO_ACTIVATE=1`; use `0` para o admin aprovar cada conta).
+  O aluno recebe um **código de recuperação** (ex.: `ABCD-EFGH-JK23`) que aparece uma única vez.
+- **Esqueci minha senha:** e-mail + código de recuperação + nova senha. Depois de usado, um novo código é mostrado.
+- **Perdeu o código:** no Painel Admin → Usuários → “Código de senha”, o admin gera um código temporário
+  (24h, uso único) e entrega pessoalmente ao aluno.
+- **Logado:** Configurações → “Trocar senha” ou “Gerar novo código”.
+- **Proteção:** após 5 tentativas erradas (login ou código) em 15 minutos, o e-mail fica bloqueado nesse IP por 15 minutos.
+- Contas antigas, sem código, recebem um no próximo login.
