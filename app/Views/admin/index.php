@@ -1,4 +1,4 @@
-<h1>Painel administrativo</h1>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Painel administrativo</h1><a class="btn" href="?route=admin/conversations">Conversas</a></div>
 <?php if(!empty($_SESSION['flash'])):?><div class="alert"><?=e($_SESSION['flash'])?></div><?php unset($_SESSION['flash']); endif;?>
 <?php if($resetCode):?>
   <div class="card" style="margin-bottom:18px">

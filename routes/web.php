@@ -17,5 +17,5 @@ return [
  'GET /lost-found' => ['LostFoundController','index'], 'GET /support' => ['SupportController','index'], 'POST /support' => ['SupportController','store'], 'POST /rating' => ['RatingController','store'], 'POST /report' => ['ReportController','store'],
  'GET /settings' => ['ProfileController','settings'], 'POST /settings/theme' => ['ProfileController','theme'],
  'GET /terms' => ['PageController','terms'], 'GET /privacy' => ['PageController','privacy'],
- 'GET /admin' => ['AdminController','index'], 'GET /director' => ['DirectorController','index'], 'POST /director' => ['DirectorController','store'], 'GET /upload' => ['UploadController','serve'],
+ 'GET /admin' => ['AdminController','index'], 'GET /admin/conversations' => ['AdminChatController','index'], 'POST /admin/conversations/open' => ['AdminChatController','open'], 'GET /admin/conversation' => ['AdminChatController','show'], 'GET /director' => ['DirectorController','index'], 'POST /director' => ['DirectorController','store'], 'GET /upload' => ['UploadController','serve'],
 ];

@@ -45,6 +45,8 @@ spl_autoload_register(function (string $class) {
 try {
     $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=%s', $dbConfig['host'], $dbConfig['port'], $dbConfig['database'], $dbConfig['charset']);
     $pdo = new PDO($dsn, $dbConfig['username'], $dbConfig['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]);
+    // Datas do banco (NOW(), CURRENT_TIMESTAMP) no mesmo fuso do PHP (America/Sao_Paulo).
+    $pdo->exec("SET time_zone = '" . date('P') . "'");
 } catch (Throwable $e) {
     http_response_code(500);
     error_log('Database connection failed: ' . $e->getMessage());
