@@ -8,7 +8,7 @@ if (!$socket) {
     exit(1);
 }
 $clients = [];
-echo "TrocAI WebSocket em ws://{$host}:{$port}\n";
+echo "TrocaAÍ WebSocket em ws://{$host}:{$port}\n";
 while (true) {
     $read = array_merge([$socket], array_column($clients, 'stream'));
     $write = null;

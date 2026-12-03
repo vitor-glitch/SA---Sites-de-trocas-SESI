@@ -12,7 +12,7 @@ class AuthController
         $this->security = new AccountSecurity($pdo);
     }
 
-    public function login() { view('auth/login', ['title' => 'Entrar no TrocAI']); }
+    public function login() { view('auth/login', ['title' => 'Entrar no TrocaAÍ']); }
 
     public function register() { view('auth/register', ['title' => 'Criar conta']); }
 

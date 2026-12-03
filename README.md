@@ -1,4 +1,4 @@
-# TrocAI
+# TrocaAÍ
 
 Plataforma web em PHP puro para trocas e interesses entre estudantes do SENAI de Joinville.
 

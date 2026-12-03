@@ -1,4 +1,4 @@
-# Instalação do TrocAI (Ubuntu Server / máquina virtual)
+# Instalação do TrocaAÍ (Ubuntu Server / máquina virtual)
 
 ## 1. Pacotes
 
@@ -55,7 +55,7 @@ sudo chown -R www-data:www-data /var/www/trocai/storage
 ## 6. Administrador
 
 ```bash
-php scripts/create_admin.php admin@estudante.sesisenai.org.br "Administrador TrocAI" SUA_SENHA admin
+php scripts/create_admin.php admin@estudante.sesisenai.org.br "Administrador TrocaAÍ" SUA_SENHA admin
 ```
 
 Use `director` no último argumento para criar uma conta da direção. Também dá para transformar uma conta

@@ -1,1 +1,1 @@
-</main><footer class="footer"><span>TrocAI — Conectando pessoas, compartilhando interesses.</span><span><a href="?route=terms">Termos</a> · <a href="?route=privacy">Privacidade</a></span></footer><script src="assets/js/app.js"></script></body></html>
+</main><footer class="footer"><span>TrocaAÍ — Conectando pessoas, compartilhando interesses.</span><span><a href="?route=terms">Termos</a> · <a href="?route=privacy">Privacidade</a></span></footer><script src="assets/js/app.js"></script></body></html>
