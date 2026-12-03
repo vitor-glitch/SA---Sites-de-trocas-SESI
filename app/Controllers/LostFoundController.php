@@ -21,7 +21,7 @@ class LostFoundController
 
     public function claim()
     {
-        $me = require_auth();
+        $me = require_student();
         csrf_validate();
         $itemId = (int)($_POST['item_id'] ?? 0);
         $message = mb_substr(trim($_POST['message'] ?? ''), 0, 500);
@@ -47,7 +47,7 @@ class LostFoundController
 
     public function cancel()
     {
-        $me = require_auth();
+        $me = require_student();
         csrf_validate();
         $this->pdo->prepare("UPDATE lost_found_claims SET status='cancelled' WHERE id=? AND user_id=? AND status='pending'")
             ->execute([(int)($_POST['claim_id'] ?? 0), $me['id']]);

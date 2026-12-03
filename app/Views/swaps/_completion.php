@@ -22,7 +22,7 @@ foreach ($ratings as $r) if ((int)$r['reviewer_id'] === $meId) $myRating = $r;
       </form>
     <?php else:?><p class="muted">Quando alguém conversar com você pelo chat, você poderá marcar a troca como feita aqui.</p><?php endif;?>
     </section>
-  <?php elseif($isCandidate):?>
+  <?php elseif($isCandidate && !is_staff()):?>
     <form method="post" action="?route=swaps/complete/request" class="card completion" style="margin-top:16px"><?=$csrf?><h3>Já trocou com <?=e($swap['public_name'])?>?</h3><p class="muted">Peça a confirmação. Quando o dono confirmar, os dois ganham pontos e podem se avaliar.</p><button class="btn">Pedir confirmação da troca</button></form>
   <?php endif;?>
 <?php elseif($swap['status']==='active' && $requesterId && $involved):?>

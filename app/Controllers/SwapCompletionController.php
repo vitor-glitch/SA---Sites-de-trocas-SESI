@@ -47,7 +47,7 @@ class SwapCompletionController
 
     public function request()
     {
-        $me = require_auth();
+        $me = require_student();
         csrf_validate();
         $swap = $this->swap((int)($_POST['swap_id'] ?? 0));
         $id = (int)$swap['id'];
@@ -74,7 +74,7 @@ class SwapCompletionController
 
     public function confirm()
     {
-        $me = require_auth();
+        $me = require_student();
         csrf_validate();
         $swap = $this->swap((int)($_POST['swap_id'] ?? 0));
         $id = (int)$swap['id'];
@@ -114,7 +114,7 @@ class SwapCompletionController
     /** Cancela o pedido (quem pediu) ou recusa (quem deveria confirmar). */
     public function cancel()
     {
-        $me = require_auth();
+        $me = require_student();
         csrf_validate();
         $swap = $this->swap((int)($_POST['swap_id'] ?? 0));
         $id = (int)$swap['id'];

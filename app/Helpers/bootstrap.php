@@ -83,6 +83,18 @@ function redirect(string $path): never { header('Location: ' . $path); exit; }
 function auth_user(): ?array { return $_SESSION['user'] ?? null; }
 function require_auth(): array { $u = auth_user(); if (!$u) redirect('?route=login'); return $u; }
 function require_role(array $roles): array { $u = require_auth(); if (!in_array($u['role'], $roles, true)) { http_response_code(403); exit('Acesso negado.'); } return $u; }
+/** Admin e direção são equipe da escola: moderam, mas não participam das trocas como alunos. */
+function is_staff(?array $u = null): bool { $u = $u ?? auth_user(); return $u !== null && in_array($u['role'] ?? '', ['admin', 'director'], true); }
+function staff_home(?array $u = null): string { $u = $u ?? auth_user(); return ($u['role'] ?? '') === 'admin' ? '?route=admin' : '?route=director'; }
+function require_student(): array
+{
+    $u = require_auth();
+    if (is_staff($u)) {
+        $_SESSION['flash_error'] = ($u['role'] === 'admin' ? 'A conta de administrador' : 'A conta da direção') . ' não participa das trocas: não cria anúncios, não conversa com alunos, não favorita nem confirma trocas.';
+        redirect(($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? back_url() : staff_home($u));
+    }
+    return $u;
+}
 function view(string $template, array $data = []): void { extract($data); require dirname(__DIR__, 2) . '/app/Views/layout/header.php'; require dirname(__DIR__, 2) . '/app/Views/' . $template . '.php'; require dirname(__DIR__, 2) . '/app/Views/layout/footer.php'; }
 
 // Confere a conta a cada requisição: suspensão/exclusão pelo admin derruba a sessão na hora,

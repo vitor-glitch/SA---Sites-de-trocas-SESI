@@ -8,7 +8,7 @@ class RatingController
 
     public function store()
     {
-        $me = require_auth();
+        $me = require_student();
         csrf_validate();
         $swapId = (int)($_POST['swap_id'] ?? 0);
         $stars = (int)($_POST['stars'] ?? 0);
