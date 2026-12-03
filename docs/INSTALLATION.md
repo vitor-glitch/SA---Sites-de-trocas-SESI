@@ -61,6 +61,11 @@ php scripts/create_admin.php admin@estudante.sesisenai.org.br "Administrador Tro
 Use `director` no último argumento para criar uma conta da direção. Também dá para transformar uma conta
 existente em direção pelo Painel Admin → Usuários → “Tornar direção”.
 
+Admin e direção são **equipe da escola**: moderam o site, mas não participam das trocas. Essas contas
+não criam anúncios, não favoritam, não conversam com alunos, não confirmam/avaliam trocas e não pedem
+retirada em Achados e Perdidos (os botões somem e o servidor recusa mesmo se tentarem pelo link).
+Alunos também não conseguem abrir conversa com contas da equipe.
+
 ## 7. Teste
 
 Acesse `http://IP-DA-VM/` (no VirtualBox, use rede Host-only/Bridge ou redirecionamento de porta).
@@ -113,3 +118,13 @@ O ranking mostra só o mês atual, então zera sozinho no dia 1º. O pódio do m
    Ao confirmar, o objeto sai da lista, vai para “Devolvidos recentemente” com o nome de quem retirou,
    e outras solicitações do mesmo objeto são recusadas automaticamente.
 5. Objetos cadastrados por engano, descartados ou doados podem ser removidos da lista.
+
+### Conta de exemplo da direção (para demonstração)
+
+```bash
+php scripts/demo_direcao.php
+```
+
+Cria (ou reativa) a conta `diretora.exemplo@sesisenai.org.br` com a senha `Direcao@2026` e publica
+3 objetos de exemplo em Achados e Perdidos. Para outra senha: `php scripts/demo_direcao.php NOVA_SENHA`.
+Pode rodar de novo sem duplicar nada. Depois da apresentação, suspenda a conta no Painel Admin ou troque a senha.

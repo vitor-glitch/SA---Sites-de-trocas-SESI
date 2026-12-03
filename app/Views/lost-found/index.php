@@ -1,5 +1,6 @@
 <?php $statusLabel = ['pending' => 'Aguardando confirmação da direção', 'approved' => 'Retirada confirmada ✅', 'rejected' => 'Recusada']; ?>
 <h1>Achados e Perdidos</h1>
+<?php if(is_staff()):?><p class="alert">Você está vendo a página como os alunos veem. Para cadastrar objetos e confirmar retiradas, use o <a href="?route=director">Painel da direção</a>.</p><?php endif;?>
 <p class="muted">Objetos encontrados na escola e guardados na direção. Reconheceu algo seu? Vá até a direção para retirar e depois clique em <strong>“Retirei este objeto”</strong> para a direção confirmar.</p>
 
 <?php if($myClaims):?>
@@ -22,7 +23,9 @@
     <h3><?=e($item['title'])?></h3>
     <p><?=nl2br(e($item['description']))?></p>
     <small class="muted"><?php if($item['found_location']):?>📍 <?=e($item['found_location'])?><br><?php endif;?>📅 Encontrado em <?=e(date('d/m/Y',strtotime($item['found_at'] ?? $item['created_at'])))?></small>
-    <?php if($pending):?>
+    <?php if(is_staff()):?>
+      <?php if($pending):?><p><span class="chip">Solicitação pendente</span></p><?php endif;?>
+    <?php elseif($pending):?>
       <p><span class="chip">Aguardando confirmação da direção</span></p>
     <?php else:?>
       <details class="lf-claim"><summary class="btn">Retirei este objeto</summary>
