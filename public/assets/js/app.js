@@ -1,4 +1,9 @@
-document.querySelectorAll('[data-theme-toggle]').forEach(button=>button.addEventListener('click',()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'));
+document.querySelectorAll('[data-theme-toggle]').forEach(button=>button.addEventListener('click',()=>{
+  const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=theme;
+  document.cookie='theme='+theme+';path=/;max-age=31536000;SameSite=Lax';
+  if(button.dataset.save){const body=new FormData();body.append('_csrf',button.dataset.save);body.append('theme',theme);fetch('?route=settings/theme',{method:'POST',body,headers:{'X-Requested-With':'fetch'}}).catch(()=>{});}
+}));
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',()=>{const el=document.querySelector(button.dataset.copy);if(!el)return;navigator.clipboard?.writeText(el.textContent.trim()).then(()=>{button.textContent='Copiado!';});}));
 // Reduz fotos no navegador (máx. 1600px, JPEG) antes do envio: fotos de celular passam a ter ~300 KB.
