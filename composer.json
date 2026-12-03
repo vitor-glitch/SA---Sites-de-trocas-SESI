@@ -1,1 +1,1 @@
-{"name":"senai/trocai","description":"Plataforma TrocaAÍ","type":"project","require":{"php":"^8.1","ext-pdo":"*","ext-mbstring":"*","ext-fileinfo":"*"}}
+{"name":"senai/trocai","description":"Plataforma TrocAÍ","type":"project","require":{"php":"^8.1","ext-pdo":"*","ext-mbstring":"*","ext-fileinfo":"*"}}

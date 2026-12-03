@@ -1,7 +1,7 @@
 <section class="card auth-card">
   <h1>Recuperar senha</h1>
   <?php if(!empty($error)):?><div class="alert error"><?=e($error)?></div><?php endif;?>
-  <p class="muted">Use o <strong>código de recuperação</strong> que você anotou ao criar a conta. Se perdeu o código, peça um código temporário na secretaria (administrador do TrocaAÍ).</p>
+  <p class="muted">Use o <strong>código de recuperação</strong> que você anotou ao criar a conta. Se perdeu o código, peça um código temporário na secretaria (administrador do TrocAÍ).</p>
   <form method="post" action="?route=forgot">
     <input type="hidden" name="_csrf" value="<?=e(csrf_token())?>">
     <label class="field">E-mail institucional<input type="email" name="email" value="<?=e($email ?? '')?>" required autocomplete="username"></label>
