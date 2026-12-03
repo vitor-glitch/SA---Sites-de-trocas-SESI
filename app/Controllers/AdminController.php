@@ -83,4 +83,18 @@ class AdminController
         $_SESSION['admin_reset_code'] = ['email' => $user['email'], 'code' => $code];
         redirect('?route=admin');
     }
+
+    /** Define se a conta é de aluno ou da direção. */
+    public function setRole()
+    {
+        require_role(['admin']);
+        csrf_validate();
+        $user = $this->targetUser();
+        $role = $_POST['role'] ?? '';
+        if (!in_array($role, ['student', 'director'], true) || $user['role'] === 'admin') redirect('?route=admin');
+        $this->pdo->prepare('UPDATE users SET role=? WHERE id=?')->execute([$role, $user['id']]);
+        $this->audit('user_role_' . $role, (int)$user['id']);
+        $_SESSION['flash'] = $user['email'] . ($role === 'director' ? ' agora é da direção.' : ' agora é aluno.');
+        redirect('?route=admin');
+    }
 }
