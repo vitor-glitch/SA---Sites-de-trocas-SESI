@@ -29,7 +29,7 @@ class RankingController
             'winners' => $ranking->winners($previous), 'previousLabel' => Ranking::label($previous),
             'rules' => [
                 'Troca concluída (cada participante)' => $ranking->setting('completed_swap', 100),
-                'Primeira troca no TrocaAÍ (bônus)' => $ranking->setting('first_swap', 50),
+                'Primeira troca no TrocAÍ (bônus)' => $ranking->setting('first_swap', 50),
                 'Receber avaliação de 4 ou 5 estrelas' => $ranking->setting('positive_participation', 25),
             ],
             'daysLeft' => (int)date('t') - (int)date('j') + 1,

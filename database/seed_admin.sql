@@ -1,3 +1,3 @@
 -- Não use este arquivo para criar o administrador: o hash de senha precisa ser gerado pelo PHP.
 -- Rode no servidor:
---   php scripts/create_admin.php admin@estudante.sesisenai.org.br "Administrador TrocaAÍ" SUA_SENHA admin
+--   php scripts/create_admin.php admin@estudante.sesisenai.org.br "Administrador TrocAÍ" SUA_SENHA admin
