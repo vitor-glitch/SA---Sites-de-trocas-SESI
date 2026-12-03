@@ -58,7 +58,8 @@ sudo chown -R www-data:www-data /var/www/trocai/storage
 php scripts/create_admin.php admin@estudante.sesisenai.org.br "Administrador TrocAI" SUA_SENHA admin
 ```
 
-Use `director` no último argumento para criar uma conta da direção.
+Use `director` no último argumento para criar uma conta da direção. Também dá para transformar uma conta
+existente em direção pelo Painel Admin → Usuários → “Tornar direção”.
 
 ## 7. Teste
 
@@ -77,6 +78,7 @@ Se o banco foi criado antes desta versão, rode as migrações uma vez:
 sudo mysql trocai < database/migrations/001_recuperacao_sem_email.sql
 sudo mysql trocai < database/migrations/002_corrige_acentos.sql
 sudo mysql trocai < database/migrations/003_confirmacao_troca.sql
+sudo mysql trocai < database/migrations/004_achados_e_perdidos.sql
 ```
 
 ## Senhas sem e-mail
@@ -101,3 +103,13 @@ O sistema não depende de e-mail:
 Pontos (tabela `ranking_settings`): troca concluída 100, primeira troca +50, avaliação recebida de 4–5 estrelas +25.
 O ranking mostra só o mês atual, então zera sozinho no dia 1º. O pódio do mês anterior é gravado em
 `ranking_winners` na primeira visita à página de ranking do mês (ou pelo `scripts/monthly_ranking_reset.php`).
+
+## Achados e perdidos
+
+1. A direção cadastra o objeto no **Painel da direção** (nome, descrição, local, data e foto opcional).
+2. O objeto aparece para os alunos na aba **Achados e Perdidos**.
+3. O aluno retira o objeto na direção e clica em **“Retirei este objeto”** (com mensagem opcional).
+4. A direção vê a solicitação no painel e clica em **Confirmar retirada** ou **Recusar** (com motivo).
+   Ao confirmar, o objeto sai da lista, vai para “Devolvidos recentemente” com o nome de quem retirou,
+   e outras solicitações do mesmo objeto são recusadas automaticamente.
+5. Objetos cadastrados por engano, descartados ou doados podem ser removidos da lista.

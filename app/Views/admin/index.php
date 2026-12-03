@@ -19,7 +19,7 @@
     <tr>
       <td><?=e($user['full_name'])?></td>
       <td><?=e($user['email'])?></td>
-      <td><?=e($user['role'])?></td>
+      <td><?=e(['student'=>'Aluno','director'=>'Direção','admin'=>'Admin'][$user['role']] ?? $user['role'])?></td>
       <td><span class="chip"><?=e($statusLabel[$user['status']] ?? $user['status'])?></span></td>
       <td class="actions">
         <?php if((int)$user['id'] !== (int)auth_user()['id']):?>
@@ -28,6 +28,7 @@
             <?php else:?><input type="hidden" name="status" value="active"><button class="btn small">Ativar</button><?php endif;?>
           </form>
         <?php endif;?>
+        <?php if($user['role']!=='admin'):?><form method="post" action="?route=admin/user-role"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="user_id" value="<?=$user['id']?>"><input type="hidden" name="role" value="<?=$user['role']==='director'?'student':'director'?>"><button class="btn secondary small"><?=$user['role']==='director'?'Tornar aluno':'Tornar direção'?></button></form><?php endif;?>
         <form method="post" action="?route=admin/reset-code" onsubmit="return confirm('Gerar código temporário de senha para <?=e($user['email'])?>?')"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="user_id" value="<?=$user['id']?>"><button class="btn secondary small">Código de senha</button></form>
       </td>
     </tr>

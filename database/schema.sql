@@ -252,12 +252,32 @@ CREATE TABLE lost_found (
  description TEXT NOT NULL,
  photo_path VARCHAR(255) NULL,
  found_location VARCHAR(255) NULL,
- status ENUM('available','resolved') NOT NULL DEFAULT 'available',
+ found_at DATE NULL,
+ status ENUM('available','resolved','removed') NOT NULL DEFAULT 'available',
  resolved_at DATETIME NULL,
+ returned_to BIGINT UNSIGNED NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  FOREIGN KEY(director_id) REFERENCES users(id),
+ CONSTRAINT fk_lost_found_returned_to FOREIGN KEY (returned_to) REFERENCES users(id) ON DELETE SET NULL,
  INDEX idx_lost_found_status(status,created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE lost_found_claims (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ item_id BIGINT UNSIGNED NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL,
+ message TEXT NULL,
+ status ENUM('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'pending',
+ decided_by BIGINT UNSIGNED NULL,
+ decided_at DATETIME NULL,
+ decision_note VARCHAR(255) NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(item_id) REFERENCES lost_found(id) ON DELETE CASCADE,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(decided_by) REFERENCES users(id) ON DELETE SET NULL,
+ INDEX idx_claims_status(status,created_at),
+ INDEX idx_claims_item_user(item_id,user_id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE support_tickets (
