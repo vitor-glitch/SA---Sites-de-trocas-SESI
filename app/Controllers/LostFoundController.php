@@ -41,6 +41,7 @@ class LostFoundController
         }
         $this->pdo->prepare('INSERT INTO lost_found_claims(item_id,user_id,message) VALUES(?,?,?)')
             ->execute([$itemId, $me['id'], $message !== '' ? $message : null]);
+        Notifier::sendToRole($this->pdo, 'director', 'lost_found', 'Nova solicitação de retirada', $me['full_name'] . ' informou que retirou "' . $item['title'] . '".', '?route=director');
         $_SESSION['flash'] = 'Solicitação enviada. A direção vai confirmar a retirada de "' . $item['title'] . '".';
         redirect('?route=lost-found');
     }
