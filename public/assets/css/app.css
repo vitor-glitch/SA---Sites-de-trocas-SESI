@@ -10,3 +10,4 @@ h2 .chip{font-size:14px;vertical-align:middle;font-weight:600}
 .photo-pick{display:grid;gap:6px;cursor:pointer}.photo-pick span{font-size:14px}.photo-pick:has(input:checked) img{opacity:.35;outline:3px solid #dc2626}.edit-photos{border:1px solid var(--border);border-radius:12px;padding:12px}
 .photo-pick span{display:flex;align-items:center;gap:6px}.photo-pick input[type=checkbox]{width:auto;margin:0}.btn{font-family:inherit;font-size:14px;line-height:1.2}
 .brand-name{font-size:21px;letter-spacing:-.5px;color:#14162B}.brand-name span{color:#2F5BFF}html[data-theme="dark"] .brand-name{color:#fff}html[data-theme="dark"] .brand-name span{color:#FFB020}
+.support-msg{border-top:1px solid var(--border);padding:12px 0 2px}.support-msg p{margin:6px 0 0;white-space:normal}.support-msg.staff{background:var(--bg);border-radius:10px;padding:12px;margin-top:10px;border-top:0;border-left:4px solid #2F5BFF}

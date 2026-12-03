@@ -1,4 +1,4 @@
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Painel administrativo</h1><a class="btn" href="?route=admin/conversations">Conversas</a></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Painel administrativo</h1><a class="btn" href="?route=admin/support">Suporte</a> <a class="btn" href="?route=admin/conversations">Conversas</a></div>
 <?php if($resetCode):?>
   <div class="card" style="margin-bottom:18px">
     <h2>Código temporário gerado</h2>
@@ -44,4 +44,4 @@
 <?php if(!$swaps):?><tr><td colspan="4" class="muted">Nenhum anúncio ativo.</td></tr><?php endif;?>
 </tbody></table></div>
 
-<h2>Chamados recentes</h2><div class="grid"><?php foreach($tickets as $ticket):?><article class="card"><h3><?=e($ticket['title'])?></h3><span class="chip"><?=e($ticket['status'])?></span></article><?php endforeach;?></div>
+<h2>Chamados recentes <a class="btn small secondary" href="?route=admin/support">Ver todos</a></h2><div class="grid"><?php foreach($tickets as $ticket):?><article class="card"><h3><a href="?route=admin/support/ticket&id=<?=$ticket['id']?>"><?=e($ticket['title'])?></a></h3><span class="chip"><?=e(SupportController::STATUS[$ticket['status']] ?? $ticket['status'])?></span></article><?php endforeach;?><?php if(!$tickets):?><p class="muted">Nenhum chamado ainda.</p><?php endif;?></div>

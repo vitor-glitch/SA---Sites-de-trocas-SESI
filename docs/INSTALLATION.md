@@ -131,3 +131,11 @@ php scripts/demo_direcao.php
 Cria (ou reativa) a conta `diretora.exemplo@sesisenai.org.br` com a senha `Direcao@2026` e publica
 3 objetos de exemplo em Achados e Perdidos. Para outra senha: `php scripts/demo_direcao.php NOVA_SENHA`.
 Pode rodar de novo sem duplicar nada. Depois da apresentação, suspenda a conta no Painel Admin ou troque a senha.
+
+## Suporte
+
+- Alunos e direção abrem chamados em **Suporte** (menu do topo), escolhendo a categoria e descrevendo o problema.
+- O admin vê os chamados em **Suporte** (ou Painel Admin → Suporte), responde e muda a situação:
+  Aberto, Em análise, Resolvido ou Fechado. A aba “Pendentes” mostra os abertos e em análise.
+- O aluno vê a resposta no próprio chamado (“Suporte respondeu”) e pode responder de volta;
+  se estava Resolvido, volta para Aberto. Chamados Fechados não aceitam novas mensagens.
