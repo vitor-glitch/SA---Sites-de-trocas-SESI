@@ -8,7 +8,7 @@ class DirectorController
 
     public function index(array $extra = [])
     {
-        require_role(['director', 'admin']);
+        require_role(['director', 'admin']); // admin só visualiza
         $claims = $this->pdo->query("SELECT c.*, i.title item_title, i.photo_path, u.full_name, u.email, u.class_name
             FROM lost_found_claims c JOIN lost_found i ON i.id=c.item_id JOIN users u ON u.id=c.user_id
             WHERE c.status='pending' AND i.status='available' ORDER BY c.created_at")->fetchAll();
@@ -22,7 +22,7 @@ class DirectorController
 
     public function store()
     {
-        $me = require_role(['director', 'admin']);
+        $me = require_role(['director']);
         csrf_validate();
         $old = [
             'title' => trim($_POST['title'] ?? ''),
@@ -54,7 +54,7 @@ class DirectorController
     /** Confirma ou recusa uma solicitação de retirada. */
     public function decide()
     {
-        $me = require_role(['director', 'admin']);
+        $me = require_role(['director']);
         csrf_validate();
         $id = (int)($_POST['claim_id'] ?? 0);
         $approve = ($_POST['decision'] ?? '') === 'approve';
@@ -106,7 +106,7 @@ class DirectorController
     /** Tira um objeto da lista (cadastrado por engano, descartado, doado...). */
     public function removeItem()
     {
-        $me = require_role(['director', 'admin']);
+        $me = require_role(['director']);
         csrf_validate();
         $id = (int)($_POST['item_id'] ?? 0);
         $u = $this->pdo->prepare("UPDATE lost_found SET status='removed' WHERE id=? AND status='available'");
