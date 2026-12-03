@@ -1,6 +1,6 @@
 <?php
 return [
-    'name' => 'TrocAI',
+    'name' => 'TrocaAÍ',
     'timezone' => 'America/Sao_Paulo',
     'allowed_email_domain' => '@estudante.sesisenai.org.br',
     'base_url' => getenv('APP_URL') ?: 'http://localhost/SA/TrocAI/public',
