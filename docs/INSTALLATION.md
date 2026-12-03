@@ -139,3 +139,12 @@ Pode rodar de novo sem duplicar nada. Depois da apresentação, suspenda a conta
   Aberto, Em análise, Resolvido ou Fechado. A aba “Pendentes” mostra os abertos e em análise.
 - O aluno vê a resposta no próprio chamado (“Suporte respondeu”) e pode responder de volta;
   se estava Resolvido, volta para Aberto. Chamados Fechados não aceitam novas mensagens.
+
+## Avisos, mensagens e favoritos
+
+- **🔔 Avisos** (topo): pedido de confirmação de troca, avaliação recebida, resposta do suporte, decisão da
+  direção sobre retirada, anúncio removido. Admin recebe aviso de chamado novo; direção, de pedido de retirada.
+  Clicar no aviso leva à página certa e marca como lido.
+- **Mensagens** mostra quantas mensagens não lidas existem; o chat busca mensagens novas a cada 4 segundos,
+  sem recarregar a página (não precisa de WebSocket).
+- **Favoritos**: em Trocas → aba “★ Favoritos”. No anúncio, o botão mostra se já está nos favoritos.

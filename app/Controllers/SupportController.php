@@ -59,8 +59,10 @@ class SupportController
 
         $this->pdo->prepare('INSERT INTO support_tickets(user_id,title,description,category) VALUES(?,?,?,?)')
             ->execute([$me['id'], $old['title'], $old['description'], $old['category']]);
+        $tid = (int)$this->pdo->lastInsertId();
+        Notifier::sendToRole($this->pdo, 'admin', 'support', 'Novo chamado de suporte', $me['full_name'] . ': ' . $old['title'], '?route=admin/support/ticket&id=' . $tid);
         $_SESSION['flash'] = 'Chamado aberto. O administrador vai responder por aqui.';
-        redirect('?route=support&id=' . (int)$this->pdo->lastInsertId());
+        redirect('?route=support&id=' . $tid);
     }
 
     /** O próprio usuário responde no chamado (reabre se estava resolvido). */
@@ -77,6 +79,7 @@ class SupportController
 
         $this->pdo->prepare('INSERT INTO support_responses(ticket_id,responder_id,body) VALUES(?,?,?)')->execute([$id, $me['id'], $body]);
         $this->pdo->prepare("UPDATE support_tickets SET status=IF(status='resolved','open',status), updated_at=NOW() WHERE id=?")->execute([$id]);
+        Notifier::sendToRole($this->pdo, 'admin', 'support', 'Nova mensagem no chamado #' . $id, $me['full_name'] . ' respondeu em "' . $ticket['title'] . '".', '?route=admin/support/ticket&id=' . $id);
         $_SESSION['flash'] = 'Mensagem enviada.';
         redirect('?route=support&id=' . $id);
     }

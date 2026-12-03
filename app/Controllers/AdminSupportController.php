@@ -45,6 +45,7 @@ class AdminSupportController
 
         $this->pdo->prepare('INSERT INTO support_responses(ticket_id,responder_id,body) VALUES(?,?,?)')->execute([$id, $me['id'], $body]);
         $this->pdo->prepare('UPDATE support_tickets SET status=?, updated_at=NOW() WHERE id=?')->execute([$status, $id]);
+        Notifier::send($this->pdo, (int)$ticket['user_id'], 'support', 'O suporte respondeu seu chamado', '"' . $ticket['title'] . '" — situação: ' . SupportController::STATUS[$status] . '.', '?route=support&id=' . $id);
         $_SESSION['flash'] = 'Resposta enviada. Situação: ' . SupportController::STATUS[$status] . '.';
         redirect('?route=admin/support/ticket&id=' . $id);
     }
