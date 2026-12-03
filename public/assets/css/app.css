@@ -7,3 +7,5 @@
 .podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.podium .card{text-align:center}.podium .medal{font-size:34px}.rank-table td:first-child{width:56px;font-weight:700}.me-row{background:rgba(37,99,235,.08)}
 .chip-ok{background:#dcfce7;color:#166534}.chip-bad{background:#fee2e2;color:#991b1b}.lf-nophoto{display:grid;place-items:center;font-size:48px;background:var(--bg)}.lf-claim{margin-top:10px}.lf-claim summary{list-style:none;display:inline-block}.lf-claim summary::-webkit-details-marker{display:none}.lf-claim[open] summary{background:var(--surface);color:var(--text);border:1px solid var(--border)}.lf-claim form{margin-top:10px}
 h2 .chip{font-size:14px;vertical-align:middle;font-weight:600}
+.photo-pick{display:grid;gap:6px;cursor:pointer}.photo-pick span{font-size:14px}.photo-pick:has(input:checked) img{opacity:.35;outline:3px solid #dc2626}.edit-photos{border:1px solid var(--border);border-radius:12px;padding:12px}
+.photo-pick span{display:flex;align-items:center;gap:6px}.photo-pick input[type=checkbox]{width:auto;margin:0}.btn{font-family:inherit;font-size:14px;line-height:1.2}
