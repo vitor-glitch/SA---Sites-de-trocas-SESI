@@ -76,7 +76,7 @@ class AuthController
             'full_name' => $user['full_name'],
             'public_name' => $user['public_name'],
             'role' => $user['role'],
-            'theme' => $theme->fetchColumn() ?: 'light',
+            'theme' => $theme->fetchColumn() ?: ((($_COOKIE['theme'] ?? '') === 'dark') ? 'dark' : 'light'),
         ];
 
         // Contas antigas (antes do código de recuperação) recebem um código no primeiro login.

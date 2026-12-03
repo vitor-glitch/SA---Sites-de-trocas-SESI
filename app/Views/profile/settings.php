@@ -18,6 +18,6 @@
     <button class="btn secondary">Gerar novo código</button>
   </form>
 </section>
-<section class="card"><h2>Preferências</h2><form method="post" action="?route=settings/theme"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><label class="field">Tema<select name="theme"><option value="light">Claro</option><option value="dark">Escuro</option></select></label><button class="btn">Aplicar tema</button></form></section>
+<section class="card"><h2>Preferências</h2><form method="post" action="?route=settings/theme"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><label class="field">Tema<select name="theme"><?php $curTheme = auth_user()['theme'] ?? 'light'; ?><option value="light" <?=$curTheme==='light'?'selected':''?>>Claro</option><option value="dark" <?=$curTheme==='dark'?'selected':''?>>Escuro</option></select></label><button class="btn">Aplicar tema</button></form></section>
 <section class="card"><h2>Usuários bloqueados</h2><?php foreach($blocked as $b):?><p><?=e($b['public_name'])?></p><?php endforeach;?></section>
 </div>
