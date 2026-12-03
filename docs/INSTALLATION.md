@@ -119,6 +119,9 @@ O ranking mostra só o mês atual, então zera sozinho no dia 1º. O pódio do m
    e outras solicitações do mesmo objeto são recusadas automaticamente.
 5. Objetos cadastrados por engano, descartados ou doados podem ser removidos da lista.
 
+Só a conta da **direção** cadastra, confirma, recusa e remove objetos. O administrador abre o
+Painel da direção apenas para acompanhar (sem botões de ação), já que não fica na escola.
+
 ### Conta de exemplo da direção (para demonstração)
 
 ```bash
